@@ -1,39 +1,48 @@
 const express = require("express");
-const { pool } = require("./config/db");
-const { initDB } = require("./config/initDB");
-const { getLocalIP } = require("./utils/network");
-const { generateQRCodes } = require("./services/qrService");
-const { makeZip } = require("./services/zipService");
 const cors = require("cors");
 const path = require("path");
 require("dotenv").config();
 
+const { initDB } = require("./config/initDB");
+const { getLocalIP } = require("./utils/network");
+const { generateQRCodes } = require("./services/qrService");
+const adminRoutes = require("./routes/admin");
+const dishRoutes = require("./routes/dishes");
+const tableRoutes = require("./routes/tables");
+const orderRoutes = require("./routes/orders");
+
 const app = express();
 app.use(express.json());
 app.use(cors());
-
-const admin = require("./routes/admin");
-const dishes = require("./routes/dishes");
-const tables = require("./routes/tables");
-const orders = require("./routes/orders");
-app.use("/api/orders", orders);
-app.use("/api/admin", admin);
-app.use("/api/dishes", dishes);
-app.use("/table", tables);
 app.use("/pictures", express.static(path.join(__dirname, "pictures")));
-app.get("/", (req, res) => {
-  res.send("Welcome to the Restaurant API");
+
+app.get("/", (_req, res) => {
+  res.send("Restaurant API is running");
 });
 
-(async () => {
+app.use("/api/admin", adminRoutes);
+app.use("/api/dishes", dishRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/table", tableRoutes);
+
+app.use((err, _req, res, _next) => {
+  console.error(err.message);
+  res.status(500).json({ status: "error", message: "Internal server error" });
+});
+
+async function start() {
   await initDB();
-  const totalCodes = 10;
   const localIP = getLocalIP();
+  await generateQRCodes(10, localIP);
 
-  await generateQRCodes(totalCodes, localIP);
-  makeZip();
-
-  app.listen(process.env.PORT, "0.0.0.0", () => {
-    console.log(`🚀 Server running on http://${localIP}:${process.env.PORT}`);
+  const port = process.env.PORT || 3000;
+  app.listen(port, "0.0.0.0", () => {
+    console.log(`Server running on http://${localIP}:${port}`);
   });
-})();
+}
+
+start().catch((err) => {
+  console.error("Failed to start server:", err.message);
+  process.exit(1);
+});
+

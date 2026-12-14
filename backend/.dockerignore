@@ -1,0 +1,9 @@
+.git
+.gitignore
+backend/node_modules
+backend/qrs
+backend/qrcodes.zip
+backend/.env
+npm-debug.log
+Dockerfile
+docker-compose.yml
