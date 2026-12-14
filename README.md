@@ -122,10 +122,6 @@ On startup, the backend:
 - Generates QR codes for 10 tables only if no QR records exist yet
 - Stores QR metadata in the `qr_codes` table
 
-Important:
-- Tables are not dropped/recreated on startup (data is preserved).
-- QR codes are generated once and reused on later startups.
-
 ## API Overview
 
 Base URL: `http://localhost:3000`
@@ -162,8 +158,3 @@ Base URL: `http://localhost:3000`
 ### Static Files
 - `GET /pictures/<filename>` - serves uploaded dish images
 
-## Notes / Known Limitations
-
-- No automated tests are configured yet.
-- Some request validation is basic and handled manually in controllers/utils.
-- `backend/node_modules` may exist locally, but Docker/normal installs should use dependencies from `package.json`/lockfile.
