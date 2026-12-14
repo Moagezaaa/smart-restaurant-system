@@ -118,13 +118,13 @@ API URL: `http://localhost:3000`
 ## Startup Behavior
 
 On startup, the backend:
-- Initializes database tables (`qr_codes`, `dishes`, `orders`)
+- Creates database tables if they do not exist (`qr_codes`, `dishes`, `orders`)
 - Generates QR codes for 10 tables only if no QR records exist yet
 - Stores QR metadata in the `qr_codes` table
 
 Important:
-- `dishes` and `orders` tables are recreated on startup (existing data in those tables is reset).
-- QR codes are generated once (first startup) and reused on later startups.
+- Tables are not dropped/recreated on startup (data is preserved).
+- QR codes are generated once and reused on later startups.
 
 ## API Overview
 
@@ -166,5 +166,4 @@ Base URL: `http://localhost:3000`
 
 - No automated tests are configured yet.
 - Some request validation is basic and handled manually in controllers/utils.
-- `dishes` and `orders` are reset on server startup (destructive init).
 - `backend/node_modules` may exist locally, but Docker/normal installs should use dependencies from `package.json`/lockfile.

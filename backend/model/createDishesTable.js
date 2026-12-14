@@ -3,7 +3,6 @@ const { pool } = require("../config/db");
 async function createDishesTable() {
   const conn = await pool.getConnection();
   try {
-    await conn.query("DROP TABLE IF EXISTS dishes");
     await conn.query(`
       CREATE TABLE IF NOT EXISTS dishes (
         id INT AUTO_INCREMENT PRIMARY KEY,
