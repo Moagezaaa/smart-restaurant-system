@@ -147,9 +147,12 @@ Base URL: `http://localhost:3000`
 - `PUT /updateName` - admin only
 
 ### Orders (`/api/orders`)
-- `POST /createOrder` - create an order for a table
+- `POST /createOrder` - create an order for a table (accepts `table_number` or `hash`, plus `items`)
+- `GET /status?hash=...` - get active order status/remaining time for a table (public, supports `hash` or `table_number`)
+- `GET /status/:table_number` - get active order status/remaining time by table number (public)
 - `DELETE /deleteOrder` - delete an order by table number
 - `GET /gettableOrders` - admin only (accepts `table_number` as query param or body)
+- `GET /active` - admin only, list all active orders with remaining time
 
 ### Tables / QR (`/table`)
 - `GET /redirect/:hash` - resolves QR hash and redirects to `CLIENT_URL/?hash=...`
