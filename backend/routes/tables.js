@@ -18,7 +18,8 @@ router.get(
       return res.status(404).send("Table not found");
     }
 
-    res.redirect(`http://localhost:5173/?hash=${hash}`);
+    const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+    res.redirect(`${clientUrl}/?hash=${hash}`);
   }),
 );
 

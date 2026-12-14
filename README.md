@@ -65,6 +65,7 @@ ADMIN_PASSWORD=change_me
 JWT_SECRET=replace_with_a_long_random_secret
 
 PORT=3000
+CLIENT_URL=http://localhost:5173
 ```
 
 ## Run Locally
@@ -76,12 +77,12 @@ cd backend
 npm install
 ```
 
-2. Configure `backend/.env` (see above).
+2. Configure `backend/.env` (see above). You can start from `backend/.env.example`.
 
 3. Start the server:
 
 ```bash
-node app.js
+npm start
 ```
 
 The API starts on `http://localhost:3000` (or your configured `PORT`).
@@ -112,6 +113,7 @@ API URL: `http://localhost:3000`
 - MySQL is not exposed to the host by default to avoid local port conflicts. To expose it, uncomment `db.ports` in `docker-compose.yml` (example: `3307:3306`).
 - `backend/pictures` and `backend/qrs` are mounted as volumes for persistence.
 - The backend connects to services inside Compose using `DB_HOST=db` and `REDIS_URL=redis://redis:6379`.
+- `CLIENT_URL` controls where `/table/redirect/:hash` sends the user (default: `http://localhost:5173`).
 
 ## Startup Behavior
 
@@ -151,10 +153,10 @@ Base URL: `http://localhost:3000`
 ### Orders (`/api/orders`)
 - `POST /createOrder` - create an order for a table
 - `DELETE /deleteOrder` - delete an order by table number
-- `GET /gettableOrders` - admin only (expects `table_number` in request body)
+- `GET /gettableOrders` - admin only (accepts `table_number` as query param or body)
 
 ### Tables / QR (`/table`)
-- `GET /redirect/:hash` - resolves QR hash and redirects to the client URL
+- `GET /redirect/:hash` - resolves QR hash and redirects to `CLIENT_URL/?hash=...`
 - `GET /get/:hash` - returns the table number for a QR hash
 
 ### Static Files
@@ -164,6 +166,5 @@ Base URL: `http://localhost:3000`
 
 - No automated tests are configured yet.
 - Some request validation is basic and handled manually in controllers/utils.
-- `GET /api/orders/gettableOrders` currently reads `table_number` from the request body (unusual for GET).
-- Table redirect URL is currently hardcoded to `http://localhost:5173/?hash=...` in `backend/routes/tables.js`.
+- `dishes` and `orders` are reset on server startup (destructive init).
 - `backend/node_modules` may exist locally, but Docker/normal installs should use dependencies from `package.json`/lockfile.
