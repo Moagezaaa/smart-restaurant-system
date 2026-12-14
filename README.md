@@ -8,7 +8,7 @@ Node.js/Express backend for a restaurant ordering system. It provides APIs for a
 - Stores admin session tokens in Redis
 - Manages menu dishes (CRUD/availability/price/description/image updates)
 - Creates and tracks table orders in MySQL
-- Generates table QR codes on startup and maps QR hashes to table numbers
+- Generates table QR codes once (on first startup) and maps QR hashes to table numbers
 - Serves uploaded dish images from `backend/pictures`
 
 ## Tech Stack
@@ -117,12 +117,12 @@ API URL: `http://localhost:3000`
 
 On startup, the backend:
 - Initializes database tables (`qr_codes`, `dishes`, `orders`)
-- Generates QR codes for 10 tables in `backend/qrs/`
+- Generates QR codes for 10 tables only if no QR records exist yet
 - Stores QR metadata in the `qr_codes` table
 
 Important:
 - `dishes` and `orders` tables are recreated on startup (existing data in those tables is reset).
-- QR codes are regenerated on startup.
+- QR codes are generated once (first startup) and reused on later startups.
 
 ## API Overview
 

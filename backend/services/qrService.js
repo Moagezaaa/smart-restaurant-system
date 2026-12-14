@@ -10,7 +10,10 @@ async function generateQRCodes(count, localIP) {
     fs.mkdirSync(folder, { recursive: true });
   }
 
-  await pool.query("DELETE FROM qr_codes");
+  const [existing] = await pool.query("SELECT COUNT(*) AS count FROM qr_codes");
+  if (existing[0].count > 0) {
+    return;
+  }
 
   for (let i = 1; i <= count; i++) {
     const hash = crypto.createHash("sha256").update(String(i)).digest("hex");
