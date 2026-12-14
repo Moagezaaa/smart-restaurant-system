@@ -1,6 +1,17 @@
 # Smart Restaurant System (Backend)
 
-Node.js/Express backend for a restaurant ordering system. It provides APIs for admin auth, menu management, orders, and table QR-code access.
+Node.js/Express backend for a restaurant ordering system. The core idea is simple: a customer scans a QR code on a table, places an order from that table, and receives confirmation with an estimated finish time.
+
+## Core Flow
+
+1. **Scan QR code**: each table has a QR code that points to `/table/redirect/:hash`.
+2. **Resolve table**: the backend validates the hash and redirects to the client (`CLIENT_URL/?hash=...`). The client can also resolve the table via `GET /table/get/:hash`.
+3. **Browse menu**: the client fetches available dishes from `GET /api/dishes/getAvailableDishes`.
+4. **Place order**: the client sends `POST /api/orders/createOrder` with the table `hash` (or `table_number`) and ordered `items`.
+5. **Get ETA**: the backend calculates preparation time (including queue from active orders) and returns `total_time`, `remaining_minutes`, and `ended_at`.
+6. **Track status**: the customer checks progress with `GET /api/orders/status?hash=...` until the order is ready.
+
+Admins can log in, manage dishes, and view active orders.
 
 ## What This Service Does
 
@@ -160,4 +171,3 @@ Base URL: `http://localhost:3000`
 
 ### Static Files
 - `GET /pictures/<filename>` - serves uploaded dish images
-
